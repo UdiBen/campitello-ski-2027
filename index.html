@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⛷️ שבוע סקי בקמפיטלו די פאסה · 21–28 בינואר 2027</title>
+<meta name="description" content="המדריך הקבוצתי לשבוע הסקי שלנו ב־Campitello di Fassa, Val di Fassa / Sella Ronda – מלון, מסעדות, מפה, טיפים ונקודות עניין.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  --ink:#17324a; --ink-soft:#3d5a73; --snow:#f6fbff; --card:#ffffff;
+  --sky:#2e7fb8; --sky-deep:#14507e; --pine:#1d6a5a; --amber:#e8912d;
+  --amber-soft:#fdf0dd; --rose:#c94f6d; --green:#1e8a5a; --green-soft:#e2f4ea;
+  --wait:#b97a12; --wait-soft:#fdf3dc; --line:#dce9f2; --shadow:0 10px 30px rgba(20,60,95,.13);
+  --radius:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Heebo',system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#eaf4fc 0,#f6fbff 420px,#fdf8f1 100%);line-height:1.65}
+h1,h2,h3{font-family:'Rubik','Heebo',sans-serif;line-height:1.25}
+a{color:var(--sky-deep)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+
+/* ---------- nav ---------- */
+nav{position:sticky;top:0;z-index:1200;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+nav .wrap::-webkit-scrollbar{display:none}
+nav .brand{font-weight:900;white-space:nowrap;margin-inline-end:10px;color:var(--sky-deep)}
+nav a{white-space:nowrap;text-decoration:none;color:var(--ink-soft);font-weight:600;font-size:.93rem;padding:6px 12px;border-radius:999px;transition:.2s}
+nav a:hover{background:#e3f0fa;color:var(--sky-deep)}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;color:#fff;text-align:center;
+  background:linear-gradient(180deg,#0d3a5f 0%,#14507e 34%,#2e7fb8 62%,#7db8dd 88%,#cfe9f7 100%)}
+.hero .inner{position:relative;z-index:3;padding:64px 18px 0}
+.hero .kicker{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
+  padding:5px 16px;border-radius:999px;font-weight:700;font-size:.9rem;letter-spacing:.02em}
+.hero h1{font-size:clamp(2.1rem,6vw,3.6rem);font-weight:800;margin:18px 0 6px;text-shadow:0 3px 18px rgba(0,30,60,.35)}
+.hero .sub{font-size:clamp(1.05rem,2.6vw,1.35rem);font-weight:500;opacity:.95}
+.hero .dates{margin-top:14px;font-size:1.15rem;font-weight:800}
+.hero .dates .dot{opacity:.6;margin:0 8px}
+.countdown{display:flex;justify-content:center;gap:10px;margin:28px auto 8px;flex-wrap:wrap}
+.countdown .box{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);border-radius:16px;
+  min-width:78px;padding:10px 8px;backdrop-filter:blur(4px)}
+.countdown .num{font-family:'Rubik';font-size:1.9rem;font-weight:800;line-height:1.1}
+.countdown .lbl{font-size:.82rem;opacity:.9}
+.hero .cd-title{font-weight:700;opacity:.95}
+.mountains{display:block;width:100%;height:auto;margin-top:26px;position:relative;z-index:2}
+.snowflake{position:absolute;top:-4%;color:#fff;opacity:.85;z-index:1;animation:fall linear infinite;pointer-events:none;user-select:none}
+@keyframes fall{to{transform:translateY(112%) translateX(-24px) rotate(300deg)}}
+.hero{--snowfall-h:560px}
+.snowflake{animation-name:fallPx}
+@keyframes fallPx{to{transform:translateY(var(--snowfall-h)) translateX(-26px) rotate(300deg)}}
+
+/* ---------- sections ---------- */
+section{padding:52px 0 8px}
+.sec-head{text-align:center;margin-bottom:26px}
+.sec-head .emoji{font-size:2rem}
+.sec-head h2{font-size:clamp(1.5rem,4vw,2.1rem);font-weight:800;color:var(--sky-deep)}
+.sec-head p{color:var(--ink-soft);max-width:640px;margin:6px auto 0}
+.grid{display:grid;gap:18px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.card h3{font-size:1.18rem;margin-bottom:8px;color:var(--sky-deep)}
+.card p{color:var(--ink-soft);font-size:.98rem}
+.card .big{font-size:1.6rem;font-weight:800;color:var(--ink);font-family:'Rubik'}
+.tag{display:inline-block;background:var(--amber-soft);color:#9a5b10;font-weight:700;font-size:.8rem;
+  padding:2px 10px;border-radius:999px;margin:2px 0 2px 4px}
+ul.tight{padding-inline-start:20px;color:var(--ink-soft);font-size:.98rem}
+ul.tight li{margin:4px 0}
+.fact-row{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:.98rem}
+.fact-row:last-child{border-bottom:none}
+.fact-row .k{color:var(--ink-soft);font-weight:600;white-space:nowrap}
+.fact-row .v{font-weight:700;text-align:left}
+
+/* ---------- map ---------- */
+#map{height:520px;border-radius:var(--radius);border:1px solid var(--line);box-shadow:var(--shadow);z-index:1}
+.map-note{margin-top:12px;background:var(--amber-soft);border:1px solid #f2d9ae;color:#7c4d0c;
+  border-radius:14px;padding:12px 16px;font-size:.95rem}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:.92rem;color:var(--ink-soft);justify-content:center}
+.legend .sw{display:inline-flex;align-items:center;gap:6px}
+.legend .pin{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;
+  color:#fff;font-weight:800;font-size:.8rem;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.mk{display:flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-weight:900;
+  border:2.5px solid #fff;box-shadow:0 3px 9px rgba(0,0,0,.35);font-family:'Rubik'}
+.mk.hotel{background:var(--rose);font-size:17px}
+.mk.lift{background:var(--pine);font-size:16px}
+.mk.food{background:var(--amber);font-size:15px}
+.mk.food.wait{background:#d9a441}
+.leaflet-popup-content{direction:rtl;text-align:right;font-family:'Heebo';font-size:.95rem;line-height:1.55}
+.leaflet-popup-content b{color:var(--sky-deep)}
+
+/* ---------- dinners ---------- */
+.dinner{position:relative;overflow:hidden}
+.dinner::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:6px;background:var(--amber)}
+.dinner.confirmed::before{background:var(--green)}
+.dinner .day{font-weight:800;color:var(--amber);font-size:.92rem;letter-spacing:.01em}
+.dinner.confirmed .day{color:var(--green)}
+.dinner h3{margin:2px 0 4px}
+.badge{display:inline-block;font-weight:800;font-size:.8rem;padding:3px 12px;border-radius:999px;margin-top:10px}
+.badge.ok{background:var(--green-soft);color:var(--green)}
+.badge.wait{background:var(--wait-soft);color:var(--wait)}
+.dinner .meta{color:var(--ink-soft);font-size:.93rem;margin-top:6px}
+.dinner .ta{font-weight:700;color:var(--ink)}
+
+/* ---------- hours table ---------- */
+.hours td,.hours th{padding:11px 10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;font-size:.97rem}
+.hours{width:100%;border-collapse:collapse;background:#fff;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.hours th{background:#eaf3fb;color:var(--sky-deep);font-family:'Rubik'}
+.hours tr:last-child td{border-bottom:none}
+.hours .t{font-weight:800;white-space:nowrap;color:var(--ink)}
+.small{font-size:.85rem;color:var(--ink-soft)}
+
+footer{margin-top:64px;background:linear-gradient(180deg,#14507e,#0d3a5f);color:#dceefb;text-align:center;padding:40px 18px 46px}
+footer .love{font-size:1.15rem;font-weight:800;color:#fff}
+footer p{font-size:.9rem;opacity:.92;max-width:760px;margin:8px auto 0}
+footer a{color:#a8d4f2}
+@media(max-width:640px){#map{height:420px}.countdown .box{min-width:66px}.hero .inner{padding-top:44px}}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <span class="brand">⛷️ קמפיטלו 2027</span>
+  <a href="#flights">✈️ טיסות ולוגיסטיקה</a>
+  <a href="#map-sec">🗺️ מפה</a>
+  <a href="#dinners">🍽️ ארוחות ערב</a>
+  <a href="#explore">🏔️ מה לראות ולעשות</a>
+  <a href="#food">🧀 לטעום</a>
+  <a href="#hours">🕐 שעות חשובות</a>
+  <a href="#tips">💡 טיפים</a>
+</div></nav>
+
+<header class="hero" id="hero">
+  <div class="inner">
+    <span class="kicker">❄️ שמונה חברים · שבוע שלג אחד · אינסוף קנדרלי</span>
+    <h1>סקי בקמפיטלו די פאסה</h1>
+    <p class="sub">Campitello di Fassa · Val di Fassa · Sella Ronda · הדולומיטים, איטליה</p>
+    <p class="dates">חמישי 21 בינואר 2027 <span class="dot">←</span> חמישי 28 בינואר 2027</p>
+    <p class="cd-title" style="margin-top:26px">עד שיוצאים לדרך נשארו:</p>
+    <div class="countdown" id="countdown" aria-label="ספירה לאחור ליציאה">
+      <div class="box"><div class="num" id="cd-d">–</div><div class="lbl">ימים</div></div>
+      <div class="box"><div class="num" id="cd-h">–</div><div class="lbl">שעות</div></div>
+      <div class="box"><div class="num" id="cd-m">–</div><div class="lbl">דקות</div></div>
+      <div class="box"><div class="num" id="cd-s">–</div><div class="lbl">שניות</div></div>
+    </div>
+  </div>
+  <svg class="mountains" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#5b9cc9" opacity=".55" d="M0,220 L0,150 L180,60 L330,140 L520,40 L700,150 L880,55 L1060,145 L1240,65 L1440,150 L1440,220 Z"/>
+    <path fill="#eaf6ff" d="M0,220 L0,185 L150,105 L300,175 L470,85 L640,180 L810,95 L990,185 L1150,110 L1310,180 L1440,130 L1440,220 Z"/>
+    <path fill="#ffffff" d="M470,85 L520,118 L495,128 L470,112 L445,126 L425,112 Z M810,95 L858,126 L832,136 L810,120 L788,134 L768,120 Z M150,105 L192,132 L168,141 L150,128 L132,140 L114,128 Z"/>
+  </svg>
+</header>
+
+<main class="wrap">
+
+<!-- ============ FLIGHTS ============ -->
+<section id="flights">
+  <div class="sec-head"><div class="emoji">✈️</div><h2>טיסות ולוגיסטיקה</h2>
+  <p>כל מה שצריך לדעת מההמראה ועד הג'קוזי. ההסעות כלולות בחבילה (SkiDeal).</p></div>
+  <div class="grid c2">
+    <div class="card">
+      <h3>🛫 הלוך — חמישי 21.1.2027</h3>
+      <div class="fact-row"><span class="k">טיסה</span><span class="v">Israir 6H351</span></div>
+      <div class="fact-row"><span class="k">המראה</span><span class="v">08:00 · תל אביב (TLV)</span></div>
+      <div class="fact-row"><span class="k">נחיתה</span><span class="v">ורונה (Verona)</span></div>
+      <div class="fact-row"><span class="k">הסעה</span><span class="v">כלולה — מוורונה לקמפיטלו</span></div>
+      <div class="fact-row"><span class="k">הגעה משוערת</span><span class="v">צהריים / אחר הצהריים לעיירה</span></div>
+      <p style="margin-top:10px">מגיעים באור יום, מתמקמים בנחת, וערב ראשון כבר מחכה לנו במבשלת הבירה של העיירה 🍺</p>
+    </div>
+    <div class="card">
+      <h3>🛬 חזור — חמישי 28.1.2027</h3>
+      <div class="fact-row"><span class="k">טיסה</span><span class="v">Israir 6H352</span></div>
+      <div class="fact-row"><span class="k">המראה</span><span class="v">11:55 · ורונה</span></div>
+      <div class="fact-row"><span class="k">נחיתה</span><span class="v">תל אביב (TLV)</span></div>
+      <div class="fact-row"><span class="k">הסעה</span><span class="v">כלולה — מקמפיטלו לוורונה</span></div>
+      <div class="fact-row"><span class="k">צ'ק־אאוט</span><span class="v">בבוקר, לפני ההסעה</span></div>
+      <p style="margin-top:10px">בוקר אחרון רגוע: ארוחת בוקר, אריזות, ונפרדים מההרים עד הפעם הבאה 🏔️</p>
+    </div>
+    <div class="card">
+      <h3>🏨 המלון שלנו — Chalet Marcora ‏(4★)</h3>
+      <p><b>Strèda Dolomites 99/101, Campitello di Fassa</b></p>
+      <ul class="tight" style="margin-top:8px">
+        <li>כ־150 מ' מהרכבל הראשי Col Rodella, כ־100 מ' ממרכז העיירה</li>
+        <li>תחנת סקי־באס ממש מחוץ למלון</li>
+        <li>ספא עם סאונה וחדר אדים, ושני ג'קוזים חמים בחוץ — בתוך השלג! 🛁❄️</li>
+        <li>חדר סקי מחומם ומאובטח לציוד</li>
+        <li>ארוחת בוקר בופה, בערך 07:30–10:00 (כדאי לוודא בקבלה)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>🎿 סקי־פס וציוד</h3>
+      <div class="fact-row"><span class="k">סקי־פס</span><span class="v">Superdolomiti</span></div>
+      <div class="fact-row"><span class="k">תקף</span><span class="v">22–27 בינואר (6 ימי גלישה)</span></div>
+      <div class="fact-row"><span class="k">אזור</span><span class="v">Val di Fassa + כל ה־Sella Ronda</span></div>
+      <div class="fact-row"><span class="k">רכבל ראשי</span><span class="v">Campitello – Col Rodella</span></div>
+      <p style="margin-top:10px">הפס מכסה את כל מעגל ה־Sella Ronda, אז אפשר להקיף את רכס הסלה בלי לחשוב על כרטיסים. יום חמישי (יום ההגעה) בלי גלישה — מתמקמים ומתחילים בשישי בבוקר רעננים.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MAP ============ -->
+<section id="map-sec">
+  <div class="sec-head"><div class="emoji">🗺️</div><h2>המפה שלנו</h2>
+  <p>המלון, הרכבל הראשי, וכל מסעדות הערב — ממוספרות לפי סדר הערבים. לחצו על סמן לפרטים.</p></div>
+  <div id="map"></div>
+  <div class="legend">
+    <span class="sw"><span class="pin" style="background:var(--rose)">🏨</span> המלון</span>
+    <span class="sw"><span class="pin" style="background:var(--pine)">🚠</span> רכבל Col Rodella</span>
+    <span class="sw"><span class="pin" style="background:var(--amber)">1</span> מסעדת ערב (המספר = סדר הערבים)</span>
+  </div>
+  <div class="map-note">🚕 <b>שימו לב:</b> שני ערבים הם בקנציי (Canazei) השכנה — ראשון ב־El Paèl ורביעי ב־Cianèl — כ־2.3 ק"מ מקמפיטלו. לשם ניקח מונית או אוטובוס. כל שאר הערבים במרחק הליכה מהמלון.</div>
+</section>
+
+<!-- ============ DINNERS ============ -->
+<section id="dinners">
+  <div class="sec-head"><div class="emoji">🍽️</div><h2>ארוחות הערב</h2>
+  <p>שולחן ל־8 בכל ערב, מקום אחר בכל פעם — כולן מומלצות ב־Tripadvisor. רוב הערבים ב־20:00 שעון איטליה.</p></div>
+  <div class="grid c3" id="dinner-cards"></div>
+  <p class="small" style="text-align:center;margin-top:16px">סטטוס ההזמנות נכון ל־18 בדצמבר 2026 ויתעדכן ככל שיגיעו אישורים נוספים.</p>
+</section>
+
+<!-- ============ EXPLORE ============ -->
+<section id="explore">
+  <div class="sec-head"><div class="emoji">🏔️</div><h2>מה לראות ולעשות</h2>
+  <p>קמפיטלו היא כפר לאדיני קטן (בלאדינית: Ciampedel) בגובה כ־1,448 מ', למרגלות רכסי הסלה והסאסולונגו — ובדיוק על מעגל הסקי המפורסם בעולם.</p></div>
+  <div class="grid c3">
+    <div class="card"><h3>🔄 Sella Ronda — המעגל הגדול</h3>
+      <p>סיבוב סקי של כ־40–44 ק"מ סביב רכס הסלה, דרך ארבעה מעברי הרים וארבעה עמקים לאדיניים — בלי להוריד מגלשיים ובלי לחזור על אותה מסלול. <b>כתום</b> = עם כיוון השעון, <b>ירוק</b> = נגד כיוון השעון (נחשב מעט קל יותר). לוקח כ־5–6 שעות עם עצירות; כדאי לצאת לפני 10:00 ולהגיע למעבר האחרון עד 15:30. הסקי־פס שלנו מכסה את כולו.</p></div>
+    <div class="card"><h3>🚠 Col Rodella ו־Belvedere</h3>
+      <p>הרכבל שליד המלון מטפס לגובה כ־2,400 מ' — אחת המרפסות היפות בדולומיטים, מול הסאסולונגו. מאז דצמבר 2025 פועל כאן רכבל 3S חדש ומהיר (קרוניות ל־30 איש, כ־6 דקות לעלייה), כך שהתור של הבוקר זז הרבה יותר מהר מבעבר. משם מתחברים לאזור Belvedere ולמעגל ה־Sella Ronda.</p></div>
+    <div class="card"><h3>🗻 Sassolungo</h3>
+      <p>הרכס המשונן ששולט בנוף של קמפיטלו. בשקיעה הסלעים נצבעים ורוד־כתום — תופעת ה־<i>enrosadira</i> המפורסמת של הדולומיטים. שווה לצאת לג'קוזי החיצוני בדיוק אז, עם כוס משהו חם ביד.</p></div>
+    <div class="card"><h3>🏘️ Canazei השכנה</h3>
+      <p>העיירה הגדולה יותר של העמק העליון, כ־2.3 ק"מ מאיתנו: מרכז היסטורי חמוד, חנויות, ברים — ושתי ארוחות הערב שלנו שם. גם נקודת יציאה נוספת ל־Belvedere (רכבל Canazei–Pecol) אם מתחשק לגוון.</p></div>
+    <div class="card"><h3>♨️ QC Terme Dolomiti</h3>
+      <p>ספא תרמי מפנק ב־Pozza di Fassa, במורד העמק: בריכות חמות פנימיות וחיצוניות, סאונות ונוף להרים. אידיאלי ליום מנוחה או לאחר־צהריים של רגליים עייפות. מומלץ להזמין מקום מראש באתר. שעות פתיחה — למטה.</p></div>
+    <div class="card"><h3>🗣️ תרבות לאדינית</h3>
+      <p>בעמק מדברים לאדינית — שפה רטו־רומאנית עתיקה, קרובת משפחה של האיטלקית והרומנש. שלטי הרחובות דו־לשוניים (Strèda = רחוב), והמטבח הוא שילוב של איטלקי, טירולי ואוסטרי. "Bun dé!" זה בוקר טוב בלאדינית — המקומיים יעריכו את המאמץ.</p></div>
+  </div>
+</section>
+
+<!-- ============ FOOD ============ -->
+<section id="food">
+  <div class="sec-head"><div class="emoji">🧀</div><h2>מה לטעום</h2>
+  <p>המטבח הלאדיני־טירולי הוא חצי מהחופשה. רשימת חובה:</p></div>
+  <div class="grid c3">
+    <div class="card"><h3>🥟 Canederli</h3><p>כופתאות לחם גדולות עם שפק, גבינה או תרד, מוגשות במרק או בחמאה ומרווה. המנה הלאומית של האזור.</p></div>
+    <div class="card"><h3>🌿 Strangolapreti</h3><p>"חונקי הכמרים" — ניוקי תרד ולחם רכים בחמאה מומסת ופרמזן. השם מצחיק, הטעם רציני.</p></div>
+    <div class="card"><h3>🥓 Speck וגבינות אלפיניות</h3><p>שפק מעושן מהרי טירול וגבינות מחלבות ההר (Puzzone di Moena היא הכוכבת המקומית, למרות השם).</p></div>
+    <div class="card"><h3>🍝 Casunziei</h3><p>רביולי בצורת חצי־סהר במילויים עונתיים — סלק, תפוחי אדמה או גבינה — עם חמאה ופרג.</p></div>
+    <div class="card"><h3>🍎 Kaiserschmarrn ושטרודל</h3><p>הקינוח האוסטרי הקרוע עם ריבת חמוציות, ושטרודל תפוחים חם עם קצפת. בבקתות ההר זה כמעט חובה מוסרית.</p></div>
+    <div class="card"><h3>🍷 יינות טרנטינו</h3><p>אדומים מקומיים כמו Teroldego ו־Lagrein, ולבנים פריכים מהעמק. ובערב הראשון — בירות הבוטיק של Rampeèr, המבשלה הראשונה בעמק פאסה.</p></div>
+  </div>
+</section>
+
+<!-- ============ HOURS ============ -->
+<section id="hours">
+  <div class="sec-head"><div class="emoji">🕐</div><h2>שעות חשובות</h2>
+  <p>נכון לדצמבר 2026 — כדאי לוודא לפני שיוצאים, שעות באיטליה אוהבות להשתנות.</p></div>
+  <table class="hours">
+    <tr><th>מה</th><th>שעות</th><th>הערות</th></tr>
+    <tr><td>🚠 רכבל Campitello – Col Rodella</td><td class="t">08:30–17:00</td>
+        <td>עונת החורף 4.12.2026–4.4.2027. רוב המעליות באזור נסגרות סביב 16:30–17:00 — לא להיתקע בצד הלא נכון של ההר!</td></tr>
+    <tr><td>🍳 ארוחת בוקר במלון</td><td class="t">בערך 07:30–10:00</td>
+        <td>בופה ב־Chalet Marcora. לוודא בקבלה ביום ההגעה.</td></tr>
+    <tr><td>🛒 סופרמרקט Coop, קמפיטלו</td><td class="t">08:00–12:30, 15:30–19:15</td>
+        <td>Strèda Roma 4. שימו לב להפסקת הצהריים האיטלקית הקלאסית. יום ראשון — כנראה סגור, לוודא במקום.</td></tr>
+    <tr><td>💊 בית מרקחת Farmacia Ladina</td><td class="t">לוודא במקום</td>
+        <td>Via Dolomiti 79, קמפיטלו. שעות לא אומתו — על הדלת תמיד תלוי לוח התורנויות של בתי המרקחת באזור.</td></tr>
+    <tr><td>♨️ QC Terme Dolomiti, Pozza di Fassa</td><td class="t">09:00–22:00<br>ו׳–ש׳ עד 23:00</td>
+        <td>Strada di Bagnes 21. בחורף בשבת־ראשון וחגים נפתח לעיתים ב־08:30. מומלץ להזמין כניסה מראש באתר.</td></tr>
+    <tr><td>🍽️ ארוחות הערב שלנו</td><td class="t">20:00 (ראשון 19:30)</td>
+        <td>שעון איטליה. פרטים מלאים למעלה, במפה ובכרטיסים.</td></tr>
+  </table>
+</section>
+
+<!-- ============ TIPS ============ -->
+<section id="tips">
+  <div class="sec-head"><div class="emoji">💡</div><h2>טיפים לשבוע מוצלח</h2></div>
+  <div class="grid c3">
+    <div class="card"><h3>🌅 לצאת מוקדם, לחזור בזמן</h3><p>הרכבל נפתח ב־08:30 והמסלולים הכי יפים בבוקר. למעגל ה־Sella Ronda יוצאים לפני 10:00, והמעבר האחרון עד 15:30 — אחרת נתקעים בעמק הלא נכון ומונית הביתה עולה כמו ארוחת ערב.</p></div>
+    <div class="card"><h3>🧖 ספא וג'קוזי</h3><p>הג'קוזים החיצוניים של המלון הם ה־מקום לסיים יום גלישה, במיוחד בשקיעה מול הסאסולונגו. אם מתכננים QC Terme — להזמין מראש, במיוחד לסוף שבוע.</p></div>
+    <div class="card"><h3>🚌 סקי־באס</h3><p>תחנה מחוץ למלון, מחברת את כפרי העמק (קנציי, אלבה, פוצה). שימושי לערבי קנציי ולימים שרוצים להתחיל מאזור גלישה אחר. לוחות זמנים בקבלה ובאתר העמק.</p></div>
+    <div class="card"><h3>🏔️ בקתות צהריים</h3><p>ארוחת צהריים בבקתת הר (rifugio) היא חלק מהחוויה: קנדרלי במרק, שטרודל ונוף. בשעות השיא יש תור — לאכול מוקדם (11:30) או מאוחר (13:30) חוסך זמן גלישה.</p></div>
+    <div class="card"><h3>🌡️ גובה ומזג אוויר</h3><p>העיירה בגובה כ־1,448 מ' והפסגות מעל 2,400 מ' — קר, שמש חזקה ויובש. קרם הגנה, שפתון, מים בתיק, ושכבות. לבדוק תחזית ומצב מעליות כל בוקר; רוח חזקה יכולה לסגור מעליות גבוהות.</p></div>
+    <div class="card"><h3>🛒 הפסקת צהריים</h3><p>חנויות וסופרמרקט נסגרים באמצע היום (בערך 12:30–15:30). קניות לחטיפים ויין — בבוקר או אחר הצהריים, לא בצהריים.</p></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p class="love">נבנה באהבה לקראת שבוע הסקי שלנו ❤️⛷️</p>
+  <p>עודכן לאחרונה: 18 בדצמבר 2026 · סטטוס המסעדות ושעות הפתיחה נכונים למועד זה וכדאי לוודא לפני הנסיעה.</p>
+  <p>מקורות:
+    <a href="https://www.fassa.com/en/ski-lifts-slopes/ski-areas/belvedere-col-rodella" target="_blank" rel="noopener">fassa.com — מעליות Belvedere–Col Rodella</a> ·
+    <a href="https://www.dolomitisuperski.com/en/live-info/lifts/val-di-fassa-carezza" target="_blank" rel="noopener">Dolomiti Superski</a> ·
+    <a href="https://www.qcterme.com/it/val-di-fassa/qc-terme-dolomiti" target="_blank" rel="noopener">QC Terme Dolomiti</a> ·
+    <a href="https://en.wikipedia.org/wiki/Campitello_di_Fassa" target="_blank" rel="noopener">Campitello di Fassa</a> ·
+    מפה: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>
+  </p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+/* ================================================================
+   נתוני ארוחות הערב — לעדכון סטטוס פשוט שנו כאן:
+   status: "confirmed" = מאושר ✓ | "waiting" = ממתין לאישור
+   ================================================================ */
+const DINNERS = [
+  {n:1, day:"חמישי 21.1", name:"Rampeèr Birrificio Osteria", time:"20:00", status:"confirmed",
+   addr:"Strèda Dolomites 24, Campitello di Fassa", ta:"4.2", lat:46.474939, lng:11.739189,
+   note:"ערב ראשון וקליל במבשלת הבירה הראשונה של עמק פאסה — בירות בוטיק מקומיות ואוכל איטלקי חם. בדיוק מה שצריך אחרי יום נסיעה."},
+  {n:2, day:"שישי 22.1", name:"Ristorante Tobià", time:"20:00", status:"waiting",
+   addr:"Piaz de Ciampedel 1, Campitello di Fassa", ta:"4.1", lat:46.476490, lng:11.740685,
+   note:"בלב העיירה, על הכיכר המרכזית. מטבח איטלקי ובינלאומי, פיצה ופירות ים — מקום תוסס ומרכזי."},
+  {n:3, day:"שבת 23.1", name:"Della Villa Restaurant", time:"20:00", status:"confirmed",
+   addr:"Strada Dolomites 65, Campitello di Fassa", ta:"4.3", lat:46.475933, lng:11.739659,
+   note:"מטבח לאדיני מסורתי עם השפעות אוסטריות: קנדרלי, סטרנגולפרטי, גבינות הרים ויינות טרנטינו."},
+  {n:4, day:"ראשון 24.1", name:"El Paèl", time:"19:30", status:"confirmed",
+   addr:"Strada Roma 58, Canazei", ta:"4.3 · מקום 1 בקנציי", lat:46.476641, lng:11.768521,
+   note:"הערב המיוחד של השבוע: מטבח טרנטיני מעודכן וגריל בשרים מפורסם, במרכז קנציי. שימו לב — מתחילים ב־19:30, ונוסעים במונית/אוטובוס (כ־2.3 ק״מ)."},
+  {n:5, day:"שני 25.1", name:"Kamerloy", time:"20:00", status:"waiting",
+   addr:"Streda Dolomites 14, Campitello di Fassa", ta:"מומלץ בחום", lat:46.474137, lng:11.738404,
+   note:"מסעדה־פיצרייה משפחתית וחמימה: פיצות, פסטות ובשרים. ערב רגוע באמצע השבוע."},
+  {n:6, day:"שלישי 26.1", name:"Hotel Rubino Restaurant", time:"20:00", status:"waiting",
+   addr:"Strèda Sot Ciapiaa 3, Campitello di Fassa", ta:"4.7", lat:46.474341, lng:11.742853,
+   note:"הדירוג הגבוה ביותר בתוכנית שלנו — מסעדה מומלצת במיוחד בתוך מלון Rubino, דקות הליכה מהמלון שלנו."},
+  {n:7, day:"רביעי 27.1", name:"Cianèl", time:"20:00", status:"waiting",
+   addr:"Strèda de Col da Ronch 5, Canazei", ta:"4.5", lat:46.477044, lng:11.774220,
+   note:"ערב אחרון בקנציי: מסעדה־פיצרייה כפרית־אלגנטית במרכז ההיסטורי, עם קנדרלי וריזוטו אוכמניות. מונית/אוטובוס הלוך וחזור."}
+];
+const HOTEL = {name:"Chalet Marcora ‏(4★)", lat:46.477197, lng:11.744275,
+  popup:"<b>🏨 Chalet Marcora</b><br>המלון שלנו · Strèda Dolomites 99/101<br>ספא, סאונה ושני ג'קוזים חמים בחוץ 🛁"};
+const LIFT = {name:"רכבל Campitello – Col Rodella", lat:46.475237, lng:11.745826,
+  popup:"<b>🚠 רכבל Col Rodella</b><br>הרכבל הראשי שלנו, כ־150 מ' מהמלון<br>פועל 08:30–17:00 · עולה לכ־2,400 מ'"};
+
+/* ---------- dinner cards ---------- */
+const statusHe = s => s === "confirmed" ? "✓ מאושר" : "⏳ ממתין לאישור";
+document.getElementById("dinner-cards").innerHTML = DINNERS.map(d => `
+  <article class="card dinner ${d.status}">
+    <div class="day">ערב ${d.n} · ${d.day} · ${d.time}</div>
+    <h3>${d.name}</h3>
+    <p>${d.note}</p>
+    <p class="meta">📍 ${d.addr}<br>⭐ Tripadvisor: <span class="ta">${d.ta}</span> · שולחן ל־8</p>
+    <span class="badge ${d.status === "confirmed" ? "ok" : "wait"}">${statusHe(d.status)}</span>
+  </article>`).join("");
+
+/* ---------- map ---------- */
+const map = L.map("map", {scrollWheelZoom:false});
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+}).addTo(map);
+map.on("click", () => map.scrollWheelZoom.enable());
+
+function pin(cls, label, size){
+  return L.divIcon({className:"", html:`<div class="mk ${cls}" style="width:${size}px;height:${size}px">${label}</div>`,
+    iconSize:[size,size], iconAnchor:[size/2,size/2], popupAnchor:[0,-size/2]});
+}
+const pts = [];
+L.marker([HOTEL.lat,HOTEL.lng], {icon:pin("hotel","🏨",40)}).addTo(map).bindPopup(HOTEL.popup);
+pts.push([HOTEL.lat,HOTEL.lng]);
+L.marker([LIFT.lat,LIFT.lng], {icon:pin("lift","🚠",38)}).addTo(map).bindPopup(LIFT.popup);
+pts.push([LIFT.lat,LIFT.lng]);
+DINNERS.forEach(d => {
+  L.marker([d.lat,d.lng], {icon:pin("food" + (d.status==="waiting" ? " wait" : ""), d.n, 34)})
+    .addTo(map)
+    .bindPopup(`<b>${d.n}. ${d.name}</b><br>${d.day} · ${d.time} שעון איטליה<br>📍 ${d.addr}<br>⭐ Tripadvisor ${d.ta}<br>${statusHe(d.status)} · שולחן ל־8`);
+  pts.push([d.lat,d.lng]);
+});
+map.fitBounds(pts, {padding:[36,36]});
+
+/* ---------- countdown ---------- */
+const target = new Date("2027-01-21T08:00:00+02:00"); // המראה מתל אביב
+function tick(){
+  let diff = target - new Date();
+  if (diff <= 0){
+    document.querySelector(".cd-title").textContent = "🎿 אנחנו כבר שם! תיהנו מהשלג!";
+    ["cd-d","cd-h","cd-m","cd-s"].forEach(id => document.getElementById(id).textContent = "0");
+    return;
+  }
+  const d = Math.floor(diff/864e5), h = Math.floor(diff/36e5)%24,
+        m = Math.floor(diff/6e4)%60, s = Math.floor(diff/1e3)%60;
+  document.getElementById("cd-d").textContent = d;
+  document.getElementById("cd-h").textContent = h;
+  document.getElementById("cd-m").textContent = m;
+  document.getElementById("cd-s").textContent = s;
+}
+tick(); setInterval(tick, 1000);
+
+/* ---------- snow ---------- */
+(function(){
+  const hero = document.getElementById("hero");
+  const flakes = ["❄","❅","❆","•"];
+  for (let i=0;i<42;i++){
+    const f = document.createElement("span");
+    f.className = "snowflake";
+    f.textContent = flakes[i % flakes.length];
+    f.style.left = (Math.random()*100) + "%";
+    f.style.fontSize = (10 + Math.random()*16) + "px";
+    f.style.animationDuration = (7 + Math.random()*9) + "s";
+    f.style.animationDelay = (-Math.random()*12) + "s";
+    f.style.opacity = .35 + Math.random()*.6;
+    hero.appendChild(f);
+  }
+  function setH(){ hero.style.setProperty("--snowfall-h", (hero.offsetHeight + 40) + "px"); }
+  setH(); addEventListener("resize", setH);
+})();
+</script>
+</body>
+</html>
