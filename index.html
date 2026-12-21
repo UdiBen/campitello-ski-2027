@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 :root{
   --ink:#17324a; --ink-soft:#3d5a73; --snow:#f6fbff; --card:#ffffff;
@@ -153,11 +154,32 @@ footer a{color:#a8d4f2}
     <p class="dates">חמישי 21 בינואר 2027 <span class="dot">←</span> חמישי 28 בינואר 2027</p>
     <p class="cd-title" style="margin-top:26px">עד שהתירוצים נגמרים נשארו:</p>
     <div class="countdown" id="countdown" aria-label="ספירה לאחור ליציאה">
-      <div class="box"><div class="num" id="cd-d">–</div><div class="lbl">ימים</div></div>
-      <div class="box"><div class="num" id="cd-h">–</div><div class="lbl">שעות</div></div>
-      <div class="box"><div class="num" id="cd-m">–</div><div class="lbl">דקות</div></div>
-      <div class="box"><div class="num" id="cd-s">–</div><div class="lbl">שניות</div></div>
+      <div class="box"><div class="num" id="cd-d">30</div><div class="lbl">ימים</div></div>
+      <div class="box"><div class="num" id="cd-h">11</div><div class="lbl">שעות</div></div>
+      <div class="box"><div class="num" id="cd-m">49</div><div class="lbl">דקות</div></div>
+      <div class="box"><div class="num" id="cd-s">00</div><div class="lbl">שניות</div></div>
     </div>
+    <script>
+    /* countdown runs on its own, before anything else can fail */
+    (function(){
+      var target = new Date("2027-01-21T08:00:00+02:00").getTime();
+      function set(id,v){ var el=document.getElementById(id); if(el) el.textContent=v; }
+      function tick(){
+        var diff = target - Date.now();
+        if (diff <= 0){
+          var t=document.querySelector(".cd-title");
+          if(t) t.textContent = "🎿 אנחנו כבר שם! תיהנו מהשלג!";
+          set("cd-d","0"); set("cd-h","0"); set("cd-m","0"); set("cd-s","0");
+          return;
+        }
+        set("cd-d", Math.floor(diff/864e5));
+        set("cd-h", Math.floor(diff/36e5)%24);
+        set("cd-m", Math.floor(diff/6e4)%60);
+        set("cd-s", Math.floor(diff/1e3)%60);
+      }
+      tick(); setInterval(tick, 1000);
+    })();
+    </script>
   </div>
   <svg class="mountains" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
     <path fill="#5b9cc9" opacity=".55" d="M0,220 L0,150 L180,60 L330,140 L520,40 L700,150 L880,55 L1060,145 L1240,65 L1440,150 L1440,220 Z"/>
@@ -347,7 +369,6 @@ footer a{color:#a8d4f2}
   </p>
 </footer>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 /* ================================================================
    נתוני ארוחות הערב — לעדכון סטטוס פשוט שנו כאן:
@@ -374,7 +395,7 @@ const DINNERS = [
    note:"הדירוג הכי גבוה בתוכנית שלנו — מסעדה מומלצת במיוחד בתוך מלון Rubino, דקות הליכה מהמלון שלנו. עדיין ממתין לאישור: האיטלקים בקצב שלהם, אנחנו בקצב של לרענן מייל."},
   {n:7, day:"רביעי 27.1", name:"Cianèl", time:"20:00", status:"waiting",
    addr:"Strèda de Col da Ronch 5, Canazei", ta:"4.5", lat:46.477044, lng:11.774220,
-   note:"ערב אחרון בקנציי: מסעדה־פיצרייה כפרית־אלגנטית במרכז ההיסטורי, עם קנדרלי וריזוטו אוכמניות. מונית חזרה, סיכום שבוע, והבטחות ש"שנה הבאה סוגרים מוקדם" שאף אחד לא יקיים."}
+   note:"ערב אחרון בקנציי: מסעדה־פיצרייה כפרית־אלגנטית במרכז ההיסטורי, עם קנדרלי וריזוטו אוכמניות. מונית חזרה, סיכום שבוע, והבטחות ש״שנה הבאה סוגרים מוקדם״ שאף אחד לא יקיים."}
 ];
 const HOTEL = {name:"Chalet Marcora ‏(4★)", lat:46.477197, lng:11.744275,
   popup:"<b>🏨 Chalet Marcora</b><br>המלון שלנו · Strèda Dolomites 99/101<br>ספא, סאונה ושני ג'קוזים חמים בחוץ 🛁"};
@@ -383,6 +404,7 @@ const LIFT = {name:"רכבל Campitello – Col Rodella", lat:46.475237, lng:11.
 
 /* ---------- dinner cards ---------- */
 const statusHe = s => s === "confirmed" ? "✓ מאושר" : "⏳ ממתין לאישור";
+try {
 document.getElementById("dinner-cards").innerHTML = DINNERS.map(d => `
   <article class="card dinner ${d.status}">
     <div class="day">ערב ${d.n} · ${d.day} · ${d.time}</div>
@@ -391,51 +413,64 @@ document.getElementById("dinner-cards").innerHTML = DINNERS.map(d => `
     <p class="meta">📍 ${d.addr}<br>⭐ Tripadvisor: <span class="ta">${d.ta}</span> · שולחן ל־8</p>
     <span class="badge ${d.status === "confirmed" ? "ok" : "wait"}">${statusHe(d.status)}</span>
   </article>`).join("");
+} catch(e){ console.error("dinner cards failed", e); }
 
-/* ---------- map ---------- */
-const map = L.map("map", {scrollWheelZoom:false});
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-  maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-}).addTo(map);
-map.on("click", () => map.scrollWheelZoom.enable());
-
-function pin(cls, label, size){
-  return L.divIcon({className:"", html:`<div class="mk ${cls}" style="width:${size}px;height:${size}px">${label}</div>`,
-    iconSize:[size,size], iconAnchor:[size/2,size/2], popupAnchor:[0,-size/2]});
-}
-const pts = [];
-L.marker([HOTEL.lat,HOTEL.lng], {icon:pin("hotel","🏨",40)}).addTo(map).bindPopup(HOTEL.popup);
-pts.push([HOTEL.lat,HOTEL.lng]);
-L.marker([LIFT.lat,LIFT.lng], {icon:pin("lift","🚠",38)}).addTo(map).bindPopup(LIFT.popup);
-pts.push([LIFT.lat,LIFT.lng]);
-DINNERS.forEach(d => {
-  L.marker([d.lat,d.lng], {icon:pin("food" + (d.status==="waiting" ? " wait" : ""), d.n, 34)})
-    .addTo(map)
-    .bindPopup(`<b>${d.n}. ${d.name}</b><br>${d.day} · ${d.time} שעון איטליה<br>📍 ${d.addr}<br>⭐ Tripadvisor ${d.ta}<br>${statusHe(d.status)} · שולחן ל־8`);
-  pts.push([d.lat,d.lng]);
-});
-map.fitBounds(pts, {padding:[36,36]});
-
-/* ---------- countdown ---------- */
-const target = new Date("2027-01-21T08:00:00+02:00"); // המראה מתל אביב
-function tick(){
-  let diff = target - new Date();
-  if (diff <= 0){
-    document.querySelector(".cd-title").textContent = "🎿 אנחנו כבר שם! תיהנו מהשלג!";
-    ["cd-d","cd-h","cd-m","cd-s"].forEach(id => document.getElementById(id).textContent = "0");
-    return;
+/* ---------- map (guarded: Leaflet loads async with CDN fallback) ---------- */
+function initMap(){
+  const map = L.map("map", {scrollWheelZoom:false});
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(map);
+  map.on("click", () => map.scrollWheelZoom.enable());
+  function pin(cls, label, size){
+    return L.divIcon({className:"", html:`<div class="mk ${cls}" style="width:${size}px;height:${size}px">${label}</div>`,
+      iconSize:[size,size], iconAnchor:[size/2,size/2], popupAnchor:[0,-size/2]});
   }
-  const d = Math.floor(diff/864e5), h = Math.floor(diff/36e5)%24,
-        m = Math.floor(diff/6e4)%60, s = Math.floor(diff/1e3)%60;
-  document.getElementById("cd-d").textContent = d;
-  document.getElementById("cd-h").textContent = h;
-  document.getElementById("cd-m").textContent = m;
-  document.getElementById("cd-s").textContent = s;
+  const pts = [];
+  L.marker([HOTEL.lat,HOTEL.lng], {icon:pin("hotel","🏨",40)}).addTo(map).bindPopup(HOTEL.popup);
+  pts.push([HOTEL.lat,HOTEL.lng]);
+  L.marker([LIFT.lat,LIFT.lng], {icon:pin("lift","🚠",38)}).addTo(map).bindPopup(LIFT.popup);
+  pts.push([LIFT.lat,LIFT.lng]);
+  DINNERS.forEach(d => {
+    L.marker([d.lat,d.lng], {icon:pin("food" + (d.status==="waiting" ? " wait" : ""), d.n, 34)})
+      .addTo(map)
+      .bindPopup(`<b>${d.n}. ${d.name}</b><br>${d.day} · ${d.time} שעון איטליה<br>📍 ${d.addr}<br>⭐ Tripadvisor ${d.ta}<br>${statusHe(d.status)} · שולחן ל־8`);
+    pts.push([d.lat,d.lng]);
+  });
+  map.fitBounds(pts, {padding:[36,36]});
+  setTimeout(() => map.invalidateSize(), 300);
 }
-tick(); setInterval(tick, 1000);
+function mapFallback(){
+  const el = document.getElementById("map");
+  if (!el) return;
+  el.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:12px;padding:24px;text-align:center">' +
+    '<div style="font-size:2.4rem">🗺️</div>' +
+    '<p>המפה לא נטענה הפעם (אינטרנט, אנחנו מסתכלים עליך).<br>אפשר לפתוח את קמפיטלו די פאסה ישירות:</p>' +
+    '<p><a href="https://www.openstreetmap.org/#map=15/46.4765/11.7450" target="_blank" rel="noopener">OpenStreetMap</a>' +
+    ' · <a href="https://www.google.com/maps/search/?api=1&query=Campitello+di+Fassa" target="_blank" rel="noopener">Google Maps</a></p></div>';
+}
+(function loadLeaflet(){
+  const cdns = [
+    "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"
+  ];
+  let i = 0;
+  function attempt(){
+    if (window.L){ try { initMap(); } catch(e){ console.error("map init failed", e); mapFallback(); } return; }
+    if (i >= cdns.length){ mapFallback(); return; }
+    const sc = document.createElement("script");
+    sc.src = cdns[i++];
+    sc.onload = attempt;
+    sc.onerror = attempt;
+    document.head.appendChild(sc);
+  }
+  attempt();
+})();
+
+/* countdown: see independent script in hero */
 
 /* ---------- snow ---------- */
-(function(){
+try { (function(){
   const hero = document.getElementById("hero");
   const flakes = ["❄","❅","❆","•"];
   for (let i=0;i<42;i++){
@@ -451,7 +486,7 @@ tick(); setInterval(tick, 1000);
   }
   function setH(){ hero.style.setProperty("--snowfall-h", (hero.offsetHeight + 40) + "px"); }
   setH(); addEventListener("resize", setH);
-})();
+})(); } catch(e){ console.error("snow failed", e); }
 </script>
 </body>
 </html>
